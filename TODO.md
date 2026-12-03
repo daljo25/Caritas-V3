@@ -99,6 +99,11 @@ devuelve 403 en cualquier otro entorno. `App\Models\User` ya lo implementa
 - [ ] Peticiones y justificaciones. **Bloqueado**: pendiente de que el director
       entregue el PDF modelo y el resto de datos que debe llevar. No se toca
       hasta entonces.
+- [ ] Pulir el resource de Campañas con más datos (columnas y campos
+      calculados) y hacer que los PDF se abran en el visor interno de PDF en
+      lugar de descargarse, como en el resto de listados.
+- [ ] Crear el nuevo reporte PDF que exige Cáritas Diocesana. **Pendiente** de
+      concretar los datos, el formato y el modelo que debe llevar.
 
 ## 7. Datos pendientes en producción
 
