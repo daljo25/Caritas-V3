@@ -7,6 +7,7 @@ use App\Filament\Resources\GiftCardResource\Pages\EditGiftCard;
 use App\Filament\Resources\GiftCardResource\Pages\ListGiftCards;
 use App\Filament\Widgets\GiftCardStats;
 use App\Models\Aid;
+use App\Models\Beneficiary;
 use App\Models\GiftCard;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -18,7 +19,9 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class GiftCardResource extends Resource
 {
@@ -164,7 +167,58 @@ class GiftCardResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('amount')
+                    ->label('Monto')
+                    ->options(fn (): array => GiftCard::query()
+                        ->distinct()
+                        ->orderBy('amount')
+                        ->pluck('amount')
+                        ->mapWithKeys(fn ($amount): array => [
+                            (string) $amount => '€ '.number_format((float) $amount, 2, ',', '.'),
+                        ])
+                        ->all())
+                    ->multiple()
+                    ->searchable()
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query->when(
+                            filled($data['values'] ?? null),
+                            fn (Builder $query) => $query->whereIn('amount', $data['values'])
+                        );
+                    }),
+                SelectFilter::make('beneficiary')
+                    ->label('Usuario')
+                    ->options(fn (): array => Beneficiary::query()
+                        ->whereHas('aids.giftCards')
+                        ->orderBy('name')
+                        ->pluck('name', 'id')
+                        ->all())
+                    ->multiple()
+                    ->searchable()
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query->when(
+                            filled($data['values'] ?? null),
+                            fn (Builder $query) => $query->whereHas(
+                                'aid',
+                                fn (Builder $query) => $query->whereIn('beneficiary_id', $data['values'])
+                            )
+                        );
+                    }),
+                SelectFilter::make('delivered')
+                    ->label('¿Entregada?')
+                    ->options([
+                        'delivered' => 'Entregadas',
+                        'pending' => 'Sin entregar',
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query->when(
+                            filled($data['value'] ?? null),
+                            fn (Builder $query) => match ($data['value']) {
+                                'delivered' => $query->whereNotNull('aid_id'),
+                                'pending' => $query->whereNull('aid_id'),
+                                default => $query,
+                            }
+                        );
+                    }),
             ])
             ->recordActions([
                 EditAction::make(),
