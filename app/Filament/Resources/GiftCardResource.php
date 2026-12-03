@@ -27,7 +27,7 @@ class GiftCardResource extends Resource
 {
     protected static ?string $model = GiftCard::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Registro de datos';
+    protected static string|\UnitEnum|null $navigationGroup = 'Usuarios';
 
     protected static string|\BackedEnum|null $navigationIcon = 'tabler-credit-card';
 
@@ -37,7 +37,7 @@ class GiftCardResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'Tarjetas de regalo';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {
