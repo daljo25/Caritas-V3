@@ -9,6 +9,22 @@
     // Lugar y fecha de emisión: "Sevilla, 17 de noviembre de 2026".
     $ciudad = trim((string) setting('parish.city'));
     $lugarYFecha = ($ciudad !== '' ? $ciudad . ', ' : '') . $record->issuedDateLong();
+
+    // El nombre de la entidad puede ser muy largo. Se reparte en dos líneas de
+    // seis palabras como máximo y, si aún sobra texto, se trunca con puntos
+    // suspensivos para que no desborde el membrete.
+    $entidadPalabras = preg_split('/\s+/', trim((string) setting('parish.caritas_name')), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $entidadLineas = [];
+
+    foreach (array_chunk($entidadPalabras, 6) as $indice => $linea) {
+        if ($indice > 1) {
+            $entidadLineas[1] .= '…';
+
+            break;
+        }
+
+        $entidadLineas[] = implode(' ', $linea);
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="es">
@@ -43,7 +59,8 @@
         }
 
         .fecha {
-            margin-top: 14px;
+            /* Antes eran dos <br /> de separación; ahora es margen real. */
+            margin-top: 42px;
             font-size: 12px;
         }
 
@@ -113,7 +130,8 @@
         }
 
         .firma {
-            margin-top: 70px;
+            /* Sustituye a la hilera de <br /> que empujaba la firma al pie. */
+            margin-top: 210px;
             text-align: center;
         }
 
@@ -141,9 +159,14 @@
         <img src="{{ $logo }}" alt="Logo" class="logo" />
 
         <div class="membrete">
-            <span class="entidad">{{ setting('parish.caritas_name') }}</span><br />
-            {{ setting('parish.address') }}, {{ setting('parish.zip_code') }} {{ setting('parish.city') }}<br />
-            Tel: {{ setting('parish.phone') }} | Email: {{ setting('parish.email') }}
+            <div class="entidad">
+                @foreach ($entidadLineas as $linea)
+                    <div>{{ $linea }}</div>
+                @endforeach
+            </div>
+            <div>{{ setting('parish.address') }}, {{ setting('parish.zip_code') }} {{ setting('parish.city') }}</div>
+            <div>Tel: {{ setting('parish.phone') }}</div>
+            <div>Email: {{ setting('parish.email') }}</div>
         </div>
 
         <div class="fecha">{{ $lugarYFecha }}</div>
@@ -163,8 +186,8 @@
         <div class="cuerpo">{!! $record->renderedBody() !!}</div>
 
         <div class="firma">
-            <div class="firma-linea"></div>
-            <span class="firma-nombre">{{ setting('parish.caritas_director') }}</span>
+            {{-- <div class="firma-linea"></div> --}}
+            <span class="firma-nombre">FDO: {{ setting('parish.caritas_director') }}</span>
             <span class="firma-cargo">Director de Cáritas Parroquial</span>
         </div>
     </main>
