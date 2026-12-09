@@ -157,7 +157,11 @@ it('imprime el membrete, el título, el destinatario, el texto y el director', f
 
     $html = view('pdf.certificate', ['record' => $certificado])->render();
 
-    expect($html)->toContain(setting('parish.caritas_name'))
+    // El membrete reparte el nombre de la entidad en líneas, así que se
+    // compara el texto ya unido y sin etiquetas HTML.
+    $texto = preg_replace('/\s+/', ' ', strip_tags($html));
+
+    expect($texto)->toContain(setting('parish.caritas_name'))
         ->and($html)->toContain(setting('parish.address'))
         ->and($html)->toContain(setting('parish.caritas_director'))
         ->and($html)->toContain('Director de Cáritas Parroquial')
@@ -186,6 +190,27 @@ it('imprime el lugar y la fecha larga entre el membrete y el título', function 
         ->and($html)->toContain(setting('parish.city').', '.$fecha)
         ->and(strpos($html, setting('parish.address')))->toBeLessThan(strpos($html, $fecha))
         ->and(strpos($html, $fecha))->toBeLessThan(strpos($html, 'class="titulo"'));
+});
+
+it('reparte el nombre de la entidad en dos líneas y trunca lo que no cabe en el membrete', function () {
+    setting([
+        'parish.caritas_name' => 'CARITAS PARROQUIAL SAGRADO CORAZON DE JESUS Y DULCE NOMBRE DE MARIA DE LOS DOLORES Y SAN JOSE OBRERO',
+    ]);
+
+    $certificado = Certificate::query()->create([
+        'recipient_type' => 'externo',
+        'recipient_name' => 'Persona externa',
+        'title' => 'Certificado',
+        'body' => 'Texto del certificado.',
+    ]);
+
+    $html = view('pdf.certificate', ['record' => $certificado])->render();
+
+    preg_match_all('/<div>([^<]+)<\/div>/', $html, $coincidencias);
+
+    expect($coincidencias[1])->toContain('CARITAS PARROQUIAL SAGRADO CORAZON DE JESUS')
+        ->and($coincidencias[1])->toContain('Y DULCE NOMBRE DE MARIA DE…')
+        ->and($html)->not->toContain('SAN JOSE OBRERO');
 });
 
 it('sanea el html del editor antes de imprimirlo', function () {
