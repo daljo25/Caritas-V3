@@ -134,6 +134,11 @@ class FamilyRelationManager extends RelationManager
                                             ->inputMode('decimal')
                                             ->prefixIcon('heroicon-o-currency-euro')
                                             ->visible(fn (Get $get): bool => $get('cdp_state')),
+                                        TextInput::make('cdp_benefit_name')
+                                            ->label('Nombre de la prestación')
+                                            ->maxLength(255)
+                                            ->columnSpanFull()
+                                            ->visible(fn (Get $get): bool => $get('cdp_state')),
                                     ])
                                     ->columns(3),
                                 Fieldset::make('SEPE')
@@ -153,6 +158,11 @@ class FamilyRelationManager extends RelationManager
                                             ->numeric()
                                             ->inputMode('decimal')
                                             ->prefixIcon('heroicon-o-currency-euro')
+                                            ->visible(fn (Get $get): bool => $get('sepe_state')),
+                                        TextInput::make('sepe_benefit_name')
+                                            ->label('Nombre de la prestación')
+                                            ->maxLength(255)
+                                            ->columnSpanFull()
                                             ->visible(fn (Get $get): bool => $get('sepe_state')),
                                     ])
                                     ->columns(3),
@@ -174,6 +184,11 @@ class FamilyRelationManager extends RelationManager
                                             ->inputMode('decimal')
                                             ->prefixIcon('heroicon-o-currency-euro')
                                             ->visible(fn (Get $get): bool => $get('rmv_state')),
+                                        TextInput::make('rmv_benefit_name')
+                                            ->label('Nombre de la prestación')
+                                            ->maxLength(255)
+                                            ->columnSpanFull()
+                                            ->visible(fn (Get $get): bool => $get('rmv_state')),
                                     ])
                                     ->columns(3),
                                 Fieldset::make('REMISA')
@@ -193,6 +208,11 @@ class FamilyRelationManager extends RelationManager
                                             ->numeric()
                                             ->inputMode('decimal')
                                             ->prefixIcon('heroicon-o-currency-euro')
+                                            ->visible(fn (Get $get): bool => $get('remisa_state')),
+                                        TextInput::make('remisa_benefit_name')
+                                            ->label('Nombre de la prestación')
+                                            ->maxLength(255)
+                                            ->columnSpanFull()
                                             ->visible(fn (Get $get): bool => $get('remisa_state')),
                                     ])
                                     ->columns(3),

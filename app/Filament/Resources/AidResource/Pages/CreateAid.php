@@ -29,7 +29,7 @@ class CreateAid extends CreateRecord
 
             if ($startDate->equalTo($endDate)) {
                 // 🎯 Ayuda puntual
-                $message = "Ayuda de {$type} por {$amount} € ha sido {$status}.";
+                $message = "Ayuda de {$type} por {$amount} € ha sido {$status}.";
             } else {
                 // 📅 Ayuda mensual
                 $start = $startDate->copy()->startOfMonth();
@@ -43,7 +43,7 @@ class CreateAid extends CreateRecord
                 }
 
                 $message = sprintf(
-                    'Ayuda de %s por %s € al mes ha sido %s por %d mes%s: %s.',
+                    'Ayuda de %s por %s € al mes ha sido %s por %d mes%s: %s.',
                     $type,
                     $amount,
                     $status,
@@ -54,7 +54,7 @@ class CreateAid extends CreateRecord
             }
         } else {
             // ❔ Fechas no definidas
-            $message = "Ayuda de {$type} por {$amount} € ha sido {$status}.";
+            $message = "Ayuda de {$type} por {$amount} € ha sido {$status}.";
         }
 
         // 📝 Agregar nota si existe
