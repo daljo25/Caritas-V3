@@ -7,6 +7,7 @@ use AmjadIqbal\FilamentRecordPdf\Support\PdfRenderOptions;
 use App\Exports\CampaignExport;
 use App\Filament\Resources\CampaignResource;
 use App\Models\Campaign;
+use App\Models\CampaignRun;
 use App\Reports\CampaignField;
 use App\Reports\CampaignFieldCatalog;
 use App\Reports\CampaignQuery;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 
 class CampaignBuilder extends Page
@@ -159,14 +161,20 @@ class CampaignBuilder extends Page
 
     private function previewQuery(): Builder
     {
-        return CampaignQuery::build(
-            $this->campaignSource(),
-            $this->columnKeys,
-            $this->filters,
-            $this->filtersMatch,
-            $this->sortField,
-            $this->sortDirection,
-        );
+        try {
+            return CampaignQuery::build(
+                $this->campaignSource(),
+                $this->columnKeys,
+                $this->filters,
+                $this->filtersMatch,
+                $this->sortField,
+                $this->sortDirection,
+            );
+        } catch (\InvalidArgumentException) {
+            // Un árbol de filtros fuera de límite no debe ampliar la consulta:
+            // se muestra vacío y save() informa del error de validación.
+            return $this->campaignSource()->query()->whereRaw('1 = 0');
+        }
     }
 
     public function updatedSource(): void
@@ -350,7 +358,10 @@ class CampaignBuilder extends Page
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'columnKeys' => ['array'],
+            'filters' => ['array', 'max:50'],
         ]);
+
+        $this->validateFilterDepth($this->filters);
 
         $this->campaign->update([
             'name' => $this->name,
@@ -510,7 +521,9 @@ class CampaignBuilder extends Page
             return;
         }
 
-        if ($run->file_path && Storage::disk('local')->exists($run->file_path)) {
+        if ($run->file_path
+            && CampaignRun::where('file_path', $run->file_path)->whereKeyNot($run->getKey())->doesntExist()
+            && Storage::disk('local')->exists($run->file_path)) {
             Storage::disk('local')->delete($run->file_path);
         }
 
@@ -578,7 +591,30 @@ class CampaignBuilder extends Page
     {
         $base = Str::slug($this->name !== '' ? $this->name : $this->campaign->name);
 
-        return ($base !== '' ? $base : 'campana').'-'.now()->format('Ymd-His').'.'.$extension;
+        // Cada campaña y cada exportación necesitan su propia clave de
+        // artefacto: el nombre visible puede repetirse y el slug por segundo
+        // colisionaba, haciendo que un histórico descargara o borrara el
+        // archivo de otra campaña.
+        return $this->campaign->getKey()
+            .'-'.($base !== '' ? $base : 'campana')
+            .'-'.now()->format('Ymd-His')
+            .'-'.Str::random(12)
+            .'.'.$extension;
+    }
+
+    private function validateFilterDepth(array $rules, int $depth = 0): void
+    {
+        if ($depth > 3 || count($rules) > 50) {
+            throw ValidationException::withMessages([
+                'filters' => 'El conjunto de condiciones es demasiado grande o está demasiado anidado.',
+            ]);
+        }
+
+        foreach ($rules as $rule) {
+            if (is_array($rule) && ($rule['type'] ?? 'rule') === 'group') {
+                $this->validateFilterDepth(is_array($rule['rules'] ?? null) ? $rule['rules'] : [], $depth + 1);
+            }
+        }
     }
 
     private function notifyMissingColumns(): void

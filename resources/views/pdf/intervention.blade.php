@@ -319,7 +319,7 @@
         @foreach ($record->Record as $incident)
         <tr>
             <td class="text-center">{{Carbon\Carbon::parse($incident->date)->format('d/m/Y')}}</td>
-            <td>{!! $incident->incident !!}</td>
+            <td>{!! Str::sanitizeHtml($incident->incident ?? '') !!}</td>
         </tr>
         @endforeach
     </table>

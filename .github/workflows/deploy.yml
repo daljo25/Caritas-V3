@@ -83,6 +83,17 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - name: Validar el binario de despliegue
+        run: |
+          set -euo pipefail
+
+          # DPLOY_BIN se interpola en una cadena evaluada por el shell remoto.
+          # Solo se permite un nombre/ruta simple sin comillas ni metacaracteres.
+          if [[ ! "$DPLOY_BIN" =~ ^[A-Za-z0-9_./-]+$ ]]; then
+            echo "::error::DPLOY_BIN debe ser un nombre o ruta simple (caracteres permitidos: A-Z a-z 0-9 _ . / -)"
+            exit 1
+          fi
+
       - name: Preparar SSH
         run: |
           set -euo pipefail

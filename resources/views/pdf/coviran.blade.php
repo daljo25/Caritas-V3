@@ -75,7 +75,7 @@
 
     <table>
         <tr>
-            <td class="noborder"><img src="https://caritas.sagradocorazonbellavista.com/images/logo-v.svg" alt="logo" class="logo"></td>
+            <td class="noborder"><img src="{{ public_path('images/logo-v.svg') }}" alt="logo" class="logo"></td>
             <td class="text-right noborder">CARITAS PARROQUIAL DEL <br>
                 SAGRADO CORAZON DE JESUS <br>
                 Calle Soria 5, Bellavista <br>
