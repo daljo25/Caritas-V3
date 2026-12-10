@@ -44,9 +44,19 @@ class Campaign extends Model
     {
         static::deleting(function (Campaign $campaign): void {
             foreach ($campaign->runs as $run) {
-                if ($run->file_path) {
-                    Storage::disk('local')->delete($run->file_path);
+                if (! $run->file_path) {
+                    continue;
                 }
+
+                // Solo se borra el artefacto si ningún otro histórico lo usa.
+                if (CampaignRun::query()
+                    ->where('file_path', $run->file_path)
+                    ->whereKeyNot($run->getKey())
+                    ->exists()) {
+                    continue;
+                }
+
+                Storage::disk('local')->delete($run->file_path);
             }
         });
     }

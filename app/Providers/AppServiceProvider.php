@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Exports\SafeStringValueBinder;
 use App\Support\CachedSetting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +24,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::unguard();
+
+        // Los exports llevan texto libre de la base de datos. Sin este binder,
+        // un valor que empieza por "=" se escribe como fórmula en el XLSX y se
+        // ejecuta al abrirlo en una hoja de cálculo.
+        config(['excel.value_binder.default' => SafeStringValueBinder::class]);
 
         // The settings package binds `setting` in its own boot(), which runs
         // before this one, so replacing it here is what takes effect. The same

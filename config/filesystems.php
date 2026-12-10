@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Sin ruta HTTP firmada: la aplicación sirve estos archivos con
+            // response()->download() y nadie genera URLs temporales.
+            'serve' => false,
             'throw' => false,
         ],
 

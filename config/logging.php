@@ -58,6 +58,18 @@ return [
             'ignore_exceptions' => false,
         ],
 
+        // Canal que Laravel Boost usa para la consola del navegador. Se
+        // declara aquí para que no caiga en el "single" sin rotación del
+        // paquete y para forzar una línea física por registro.
+        'browser' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/browser.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => env('LOG_BROWSER_DAYS', 7),
+            'formatter' => \App\Support\Logging\SingleLineFormatter::class,
+            'replace_placeholders' => true,
+        ],
+
         'single' => [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),

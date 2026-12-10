@@ -75,7 +75,7 @@ $trasferencia_diosesano = $record->transfer_collection + $record->transfer_membe
 <body>
 <h2 class="text-center">COMUNICADO MENSUAL DE CARITAS PARROQUIAL</h2>
 
-<p class="text-justify">{!! $record->message !!}</p><br>
+<p class="text-justify">{!! Str::sanitizeHtml($record->message ?? '') !!}</p><br>
 
 <table>
     <thead>

@@ -102,10 +102,11 @@ return [
      */
     'dompdf' => [
         /*
-         * Allow DOMPDF to fetch external resources (images, CSS).
-         * Set to true if your HTML references remote URLs.
+         * Deshabilitado por defecto: los campos de texto enriquecido del panel
+         * se imprimen en PDF y un <img src> controlado por el operador no debe
+         * convertir el proceso PHP en un cliente HTTP arbitrario (SSRF).
          */
-        'is_remote_enabled' => env('LARAVEL_PDF_DOMPDF_REMOTE_ENABLED', true),
+        'is_remote_enabled' => env('LARAVEL_PDF_DOMPDF_REMOTE_ENABLED', false),
 
         /*
          * The base path for local file access.

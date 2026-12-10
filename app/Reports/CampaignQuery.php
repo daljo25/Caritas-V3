@@ -88,7 +88,7 @@ final class CampaignQuery
     public static function applyRules(Builder $query, array $rules, string $match, CampaignSource $source, int $depth = 0): void
     {
         if ($depth > 3 || count($rules) > 50) {
-            return;
+            throw new \InvalidArgumentException('El conjunto de filtros de la campaña supera el tamaño o la profundidad permitidos.');
         }
 
         $match = $match === 'any' ? 'any' : 'all';
